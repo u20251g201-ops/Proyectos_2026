@@ -3,48 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EcoRuta | Clasificación de Residuos y Puntos de Acopio</title>
+  <title>Ciudad en Alerta | Transporte Público, Tarifas y Rutas</title>
   <style>
     /* ==========================================================================
-       1. VARIABLES DE DISEÑO Y ACCESIBILIDAD (WCAG AA >= 4.5:1)
+       1. VARIABLES DE DISEÑO Y ACCESIBILIDAD (Contraste WCAG AA >= 4.5:1)
        ========================================================================== */
     :root {
-      --color-primary: #14532D;         /* Verde bosque profundo (Contraste > 8:1) */
-      --color-primary-hover: #0F3E21;
-      --color-primary-soft: #DCFCE7;
-      --color-text: #0F172A;            /* Texto principal pizarra oscuro */
-      --color-text-muted: #475569;      /* Texto secundario legible */
-      --color-bg: #F8FAFC;
+      --color-primary: #1E3A8A;         /* Azul marino institucional */
+      --color-primary-hover: #172554;
+      --color-primary-soft: #DBEAFE;
+      --color-accent: #B45309;          /* Ámbar oscuro de alto contraste */
+      --color-text: #0F172A;            /* Texto principal */
+      --color-text-muted: #475569;      /* Texto secundario (Contraste > 7:1) */
+      --color-bg: #F1F5F9;
       --color-surface: #FFFFFF;
       --color-border: #CBD5E1;
-      --focus-ring: 3px solid #D97706;  /* Anillo de foco de alto contraste */
 
-      /* Códigos de color estándar de reciclaje (alto contraste para texto e iconos) */
-      --bin-plastic-bg: #FEF9C3;
-      --bin-plastic-border: #A16207;
-      --bin-plastic-text: #713F12;
+      /* Colores diferenciados para Rutas A, B, C, D (Texto blanco sobre fondo oscuro) */
+      --route-a-bg: #1D4ED8;
+      --route-b-bg: #047857;
+      --route-c-bg: #6D28D9;
+      --route-d-bg: #B45309;
 
-      --bin-paper-bg: #DBEAFE;
-      --bin-paper-border: #1D4ED8;
-      --bin-paper-text: #1E3A8A;
+      /* Estados de alerta y selección (Fondo + Texto de alto contraste) */
+      --status-ok-bg: #DCFCE7;
+      --status-ok-text: #14532D;
+      --status-ok-border: #15803D;
 
-      --bin-glass-bg: #DCFCE7;
-      --bin-glass-border: #15803D;
-      --bin-glass-text: #14532D;
+      --status-proc-bg: #FEF3C7;
+      --status-proc-text: #78350F;
+      --status-proc-border: #B45309;
 
-      --bin-organic-bg: #FFEDD5;
-      --bin-organic-border: #9A3412;
-      --bin-organic-text: #7C2D12;
+      --status-sin-bg: #FEE2E2;
+      --status-sin-text: #7F1D1D;
+      --status-sin-border: #B91C1C;
 
-      --bin-general-bg: #F1F5F9;
-      --bin-general-border: #334155;
-      --bin-general-text: #0F172A;
-
-      --nav-height: 70px;
+      --focus-ring: 3px solid #D97706;
       --radius-md: 10px;
       --radius-lg: 14px;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
-      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.1);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
 
     *, *::before, *::after {
@@ -55,6 +53,7 @@
 
     html {
       font-size: 16px;
+      scroll-behavior: smooth;
     }
 
     body {
@@ -62,121 +61,102 @@
       background-color: var(--color-bg);
       color: var(--color-text);
       line-height: 1.5;
-      padding-bottom: calc(var(--nav-height) + 1rem); /* Espacio para barra inferior móvil */
     }
 
-    /* Foco visible accesible para navegación por teclado */
+    /* Indicador de foco visible para navegación por teclado */
     :focus-visible {
       outline: var(--focus-ring);
       outline-offset: 2px;
     }
 
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      border: 0;
-    }
-
     /* ==========================================================================
-       2. NAVEGACIÓN (Inferior fija en móvil <=600px | Superior en >=601px)
+       2. NAVEGACIÓN SUPERIOR ("Ciudad en Alerta" + 3 Pestañas)
        ========================================================================== */
-    .app-header {
+    .navbar {
       background-color: var(--color-surface);
-      border-bottom: 1px solid var(--color-border);
+      border-bottom: 2px solid var(--color-border);
       box-shadow: var(--shadow-sm);
       position: sticky;
       top: 0;
-      z-index: 90;
+      z-index: 100;
     }
 
-    .header-inner {
-      max-width: 1200px;
+    .navbar-inner {
+      max-width: 1100px;
       margin: 0 auto;
-      padding: 0.75rem 1rem;
+      padding: 0.75rem 1rem 0;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column; /* Móvil: marca arriba, pestañas abajo */
+      gap: 0.75rem;
     }
 
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 0.6rem;
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 800;
       color: var(--color-primary);
       text-decoration: none;
     }
 
-    /* Barra de navegación móvil (fija abajo para alcance con el pulgar) */
-    .main-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: var(--nav-height);
-      background-color: var(--color-surface);
-      border-top: 2px solid var(--color-border);
-      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
-      z-index: 100;
-    }
-
-    .nav-list {
-      list-style: none;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      height: 100%;
-    }
-
-    .nav-item {
-      height: 100%;
-    }
-
-    .nav-btn {
-      width: 100%;
-      height: 100%;
-      min-width: 44px;
-      min-height: 44px;
-      background: transparent;
-      border: none;
-      border-top: 4px solid transparent;
-      color: var(--color-text-muted);
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
+    .brand-icon {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background-color: var(--color-primary);
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .nav-tabs {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr); /* Botones táctiles anchos en móvil */
       gap: 0.25rem;
+    }
+
+    .tab-btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.65rem 0.75rem;
+      background: transparent;
+      border: none;
+      border-bottom: 4px solid transparent;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    .nav-btn:hover {
+    .tab-btn:hover {
       background-color: var(--color-primary-soft);
       color: var(--color-primary);
     }
 
-    /* Vista activa marcada visualmente + aria-current="page" */
-    .nav-btn[aria-current="page"] {
+    /* Pestaña activa marcada con color de acento, borde inferior y negrita */
+    .tab-btn[aria-current="page"] {
       color: var(--color-primary);
       background-color: var(--color-primary-soft);
-      border-top-color: var(--color-primary);
+      border-bottom-color: var(--color-accent);
+      font-weight: 800;
     }
 
     /* ==========================================================================
        3. CONTENEDOR PRINCIPAL Y ESTRUCTURA DE VISTAS
        ========================================================================== */
     .main-container {
-      max-width: 1200px;
+      max-width: 1100px;
       margin: 0 auto;
-      padding: 1.25rem 1rem 2rem;
+      padding: 1.5rem 1rem 3rem;
     }
 
     .view-section {
@@ -187,40 +167,53 @@
       display: block;
     }
 
-    .view-hero {
+    .view-header {
       margin-bottom: 1.5rem;
     }
 
-    .view-hero h1 {
-      font-size: 1.65rem;
+    .welcome-badge {
+      display: inline-block;
+      background-color: var(--color-primary);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.7rem;
+      border-radius: 6px;
+      margin-bottom: 0.45rem;
+    }
+
+    .view-title {
+      font-size: 1.75rem;
       font-weight: 800;
       color: var(--color-text);
-      line-height: 1.25;
+      line-height: 1.2;
     }
 
-    .view-hero p {
+    .view-subtitle {
       color: var(--color-text-muted);
-      margin-top: 0.35rem;
-    }
-
-    .section-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-bottom: 1rem;
-      color: var(--color-text);
+      margin-top: 0.3rem;
     }
 
     /* ==========================================================================
-       4. CONTROLES, FORMULARIOS Y BOTONES (Áreas táctiles >= 44x44px)
+       4. COMPONENTES REUTILIZABLES (Tarjetas, Buscador, Botones ✓ / ✕)
        ========================================================================== */
-    .form-group {
-      margin-bottom: 1rem;
+    .card {
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.2rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-panel {
+      margin-bottom: 1.5rem;
     }
 
     .form-label {
       display: block;
       font-weight: 700;
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.45rem;
       color: var(--color-text);
     }
 
@@ -240,490 +233,417 @@
       border-color: var(--color-primary);
     }
 
-    .btn {
+    /* Recuadros de selección Check (✓) y X (✕) con área táctil >= 44x44px */
+    .choice-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .choice-btn {
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0 0.85rem;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--color-border);
+      background-color: var(--color-surface);
+      font-family: inherit;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
-      min-height: 46px;
-      min-width: 46px;
-      padding: 0.65rem 1.25rem;
-      font-family: inherit;
-      font-size: 1rem;
-      font-weight: 700;
-      border-radius: var(--radius-md);
-      border: 2px solid transparent;
-      cursor: pointer;
-      transition: background-color 0.15s ease;
+      transition: all 0.15s ease;
+    }
+
+    .choice-check {
+      color: var(--status-ok-text);
+      border-color: var(--status-ok-border);
+    }
+
+    .choice-check:hover,
+    .choice-check[aria-pressed="true"] {
+      background-color: var(--status-ok-border);
+      color: #FFFFFF;
+    }
+
+    .choice-reject {
+      color: var(--status-sin-text);
+      border-color: var(--status-sin-border);
+    }
+
+    .choice-reject:hover,
+    .choice-reject[aria-pressed="true"] {
+      background-color: var(--status-sin-border);
+      color: #FFFFFF;
     }
 
     .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      min-width: 48px;
+      padding: 0.75rem 1.75rem;
       background-color: var(--color-primary);
       color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
     }
 
     .btn-primary:hover {
       background-color: var(--color-primary-hover);
     }
 
-    .btn-outline {
-      background-color: var(--color-surface);
-      color: var(--color-primary);
-      border-color: var(--color-primary);
-    }
-
-    .btn-outline:hover {
-      background-color: var(--color-primary-soft);
-    }
-
-    .card {
-      background-color: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-lg);
-      padding: 1.25rem;
-      box-shadow: var(--shadow-sm);
-    }
-
     /* ==========================================================================
-       5. VISTA 1: GUÍA DE CLASIFICACIÓN (Buscador + Contenedores + Consejos)
+       5. VISTA 1: HORARIOS (Placa + Ruta A/B/C/D + Llega/Sale + ✓/✕ + Resumen)
        ========================================================================== */
-    .search-box {
-      background-color: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-lg);
-      padding: 1.15rem;
-      margin-bottom: 1.5rem;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .search-result-banner {
-      margin-top: 0.85rem;
-      padding: 0.85rem 1rem;
-      border-radius: var(--radius-md);
-      background-color: var(--color-primary-soft);
-      border-left: 5px solid var(--color-primary);
-      color: var(--color-primary);
-      font-weight: 600;
-      display: none;
-    }
-
-    .search-result-banner.visible {
-      display: block;
-    }
-
-    /* Cuadrícula de contenedores: 2 cols móvil -> 3 cols tablet -> 5 cols escritorio */
-    .bins-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.85rem;
-      margin-bottom: 2rem;
-    }
-
-    .bin-card {
-      border-radius: var(--radius-lg);
-      padding: 1rem;
-      border: 2px solid;
-      border-top-width: 8px;
+    .schedules-list {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 0.75rem;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
     }
 
-    .bin-card.highlight {
-      box-shadow: 0 0 0 4px #D97706;
-      transform: translateY(-2px);
-    }
-
-    .bin-plastic { background-color: var(--bin-plastic-bg); border-color: var(--bin-plastic-border); color: var(--bin-plastic-text); }
-    .bin-paper   { background-color: var(--bin-paper-bg);   border-color: var(--bin-paper-border);   color: var(--bin-paper-text); }
-    .bin-glass   { background-color: var(--bin-glass-bg);   border-color: var(--bin-glass-border);   color: var(--bin-glass-text); }
-    .bin-organic { background-color: var(--bin-organic-bg); border-color: var(--bin-organic-border); color: var(--bin-organic-text); }
-    .bin-general { background-color: var(--bin-general-bg); border-color: var(--bin-general-border); color: var(--bin-general-text); }
-
-    .bin-header {
+    .schedule-card {
       display: flex;
-      align-items: center;
-      gap: 0.5rem;
+      flex-direction: column;
+      gap: 1rem;
+      border-left: 6px solid var(--color-primary);
+      transition: background-color 0.15s ease, opacity 0.15s ease;
     }
 
-    .bin-tag {
-      display: inline-block;
-      font-size: 0.75rem;
+    .schedule-card.is-accepted {
+      border-left-color: var(--status-ok-border);
+      background-color: #F0FDF4;
+    }
+
+    .schedule-card.is-rejected {
+      border-left-color: var(--status-sin-border);
+      opacity: 0.72;
+    }
+
+    .schedule-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .unit-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .plate-tag {
+      background-color: #FEF08A;
+      color: #0F172A;
+      border: 2px solid #0F172A;
+      padding: 0.2rem 0.65rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+    }
+
+    .route-tag {
+      color: #FFFFFF;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .route-a { background-color: var(--route-a-bg); }
+    .route-b { background-color: var(--route-b-bg); }
+    .route-c { background-color: var(--route-c-bg); }
+    .route-d { background-color: var(--route-d-bg); }
+
+    /* Dos bloques debajo: "Llega" y "Sale" con sus respectivas horas */
+    .time-blocks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(125px, 175px));
+      gap: 0.75rem;
+    }
+
+    .time-box {
+      background-color: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      padding: 0.45rem 0.75rem;
+    }
+
+    .time-label {
+      display: block;
+      font-size: 0.78rem;
       font-weight: 800;
       text-transform: uppercase;
-      padding: 0.2rem 0.5rem;
-      border-radius: 6px;
-      background-color: rgba(255, 255, 255, 0.75);
-      border: 1px solid currentColor;
-    }
-
-    .bin-card h3 {
-      font-size: 1.05rem;
-      font-weight: 800;
-      margin-top: 0.35rem;
-    }
-
-    .bin-examples {
-      font-size: 0.9rem;
-      line-height: 1.4;
-    }
-
-    /* Consejos rápidos antes de reciclar */
-    .tips-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
-
-    .tip-card {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.85rem;
-      background-color: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      padding: 1rem;
-    }
-
-    .tip-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background-color: var(--color-primary-soft);
-      color: var(--color-primary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    /* ==========================================================================
-       6. VISTA 2: PUNTOS DE ACOPIO (Filtros + Mapa esquemático + Lista)
-       ========================================================================== */
-    .filters-bar {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.85rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .points-layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-      align-items: start;
-    }
-
-    /* Mapa esquemático visual interactivo */
-    .schematic-map {
-      position: relative;
-      height: 310px;
-      background-color: #E2E8F0;
-      background-image:
-        linear-gradient(to right, rgba(255,255,255,0.65) 2px, transparent 2px),
-        linear-gradient(to bottom, rgba(255,255,255,0.65) 2px, transparent 2px);
-      background-size: 48px 48px;
-      border: 2px solid var(--color-border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-    }
-
-    .map-road-h {
-      position: absolute;
-      top: 48%;
-      left: 0;
-      right: 0;
-      height: 18px;
-      background-color: #CBD5E1;
-      border-top: 2px dashed #94A3B8;
-      border-bottom: 2px dashed #94A3B8;
-    }
-
-    .map-road-v {
-      position: absolute;
-      left: 44%;
-      top: 0;
-      bottom: 0;
-      width: 18px;
-      background-color: #CBD5E1;
-      border-left: 2px dashed #94A3B8;
-      border-right: 2px dashed #94A3B8;
-    }
-
-    .map-park {
-      position: absolute;
-      top: 12%;
-      right: 10%;
-      width: 30%;
-      height: 28%;
-      background-color: #BBF7D0;
-      border: 2px solid #86EFAC;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--color-primary);
-    }
-
-    .map-pin {
-      position: absolute;
-      min-width: 44px;
-      min-height: 44px;
-      padding: 0.35rem 0.75rem;
-      background-color: var(--color-primary);
-      color: #FFFFFF;
-      border: 2px solid #FFFFFF;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 700;
-      box-shadow: var(--shadow-md);
-      cursor: pointer;
-      transform: translate(-50%, -50%);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3rem;
-    }
-
-    .map-pin.selected,
-    .map-pin:hover {
-      background-color: #B45309;
-      z-index: 5;
-    }
-
-    .map-legend {
-      margin-top: 0.65rem;
-      font-size: 0.9rem;
       color: var(--color-text-muted);
     }
 
-    .points-list {
+    .time-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--color-text);
+    }
+
+    /* Tarjeta destacada de resumen en la parte inferior */
+    .summary-card {
+      background-color: var(--color-primary-soft);
+      border: 2px solid var(--color-primary);
+    }
+
+    .summary-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--color-primary);
+      margin-bottom: 0.4rem;
+    }
+
+    .summary-stats {
       display: grid;
       grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+    }
+
+    .stat-box {
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+    }
+
+    /* ==========================================================================
+       6. VISTA 2: TARIFAS (Origen → Destino + Precio + ✓/✕ + Botón Confirmar)
+       ========================================================================== */
+    .fares-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .fare-row {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .fare-row.is-accepted {
+      border: 2px solid var(--status-ok-border);
+      background-color: #F0FDF4;
+    }
+
+    .fare-row.is-rejected {
+      border: 2px solid var(--status-sin-border);
+      opacity: 0.72;
+    }
+
+    .fare-trip {
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .fare-arrow {
+      color: var(--color-primary);
+      font-weight: 900;
+    }
+
+    .fare-right {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 1rem;
     }
 
-    .point-card.selected {
-      border: 2px solid var(--color-primary);
-      background-color: var(--color-primary-soft);
-    }
-
-    .point-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 0.5rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .point-badge {
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      background-color: var(--color-primary-soft);
+    .fare-price {
+      font-size: 1.3rem;
+      font-weight: 800;
       color: var(--color-primary);
-      border: 1px solid var(--color-primary);
+      background-color: var(--color-primary-soft);
+      padding: 0.35rem 0.85rem;
+      border-radius: 8px;
       white-space: nowrap;
     }
 
-    .materials-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      margin: 0.75rem 0 1rem;
-    }
-
-    .mat-tag {
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 0.2rem 0.55rem;
-      border-radius: 6px;
-      background-color: var(--color-bg);
-      border: 1px solid var(--color-border);
-    }
-
-    /* ==========================================================================
-       7. VISTA 3: MI IMPACTO Y REGISTRO (Métricas + Formulario + Historial)
-       ========================================================================== */
-    .impact-layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-      align-items: start;
-    }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.85rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .metric-card {
-      background-color: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-left: 6px solid var(--color-primary);
-      border-radius: var(--radius-md);
-      padding: 1rem;
-    }
-
-    .metric-value {
-      font-size: 1.75rem;
-      font-weight: 800;
-      color: var(--color-primary);
-      line-height: 1.2;
-    }
-
-    .metric-label {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--color-text-muted);
-    }
-
-    .live-alert {
-      margin-top: 1rem;
-      padding: 0.85rem 1rem;
-      border-radius: var(--radius-md);
-      background-color: var(--color-primary-soft);
-      color: var(--color-primary);
-      border: 2px solid var(--color-primary);
-      font-weight: 700;
+    .fare-feedback {
       display: none;
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      background-color: var(--status-ok-bg);
+      color: var(--status-ok-text);
+      border: 2px solid var(--status-ok-border);
+      font-weight: 700;
     }
 
-    .live-alert.visible {
+    .fare-feedback.visible {
       display: block;
     }
 
-    .table-wrapper {
-      overflow-x: auto;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      background-color: var(--color-surface);
+    /* ==========================================================================
+       7. VISTA 3: RUTAS ("¿QUÉ HAY DE NUEVO?" + Alertas + Hora/Día + Estado)
+       ========================================================================== */
+    .alerts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
     }
 
-    .history-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
+    .alert-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+      border-top: 6px solid var(--color-border);
     }
 
-    .history-table th,
-    .history-table td {
-      padding: 0.85rem 1rem;
-      border-bottom: 1px solid var(--color-border);
+    .alert-card.state-sin { border-top-color: var(--status-sin-border); }
+    .alert-card.state-proc { border-top-color: var(--status-proc-border); }
+    .alert-card.state-ok { border-top-color: var(--status-ok-border); }
+
+    .alert-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
     }
 
-    .history-table th {
+    .alert-category {
+      font-weight: 800;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      color: var(--color-primary);
+    }
+
+    /* Insignias de estado con color + icono + texto explícito */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .pill-sin {
+      background-color: var(--status-sin-bg);
+      color: var(--status-sin-text);
+    }
+
+    .pill-proc {
+      background-color: var(--status-proc-bg);
+      color: var(--status-proc-text);
+    }
+
+    .pill-ok {
+      background-color: var(--status-ok-bg);
+      color: var(--status-ok-text);
+    }
+
+    .alert-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 0.5rem;
+    }
+
+    .alert-datetime {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
       background-color: var(--color-bg);
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
       font-weight: 700;
-      font-size: 0.9rem;
+      color: var(--color-text-muted);
     }
 
     /* ==========================================================================
        8. RESPONSIVE (Móvil <=600px | Tablet 601-1024px | Escritorio >1024px)
        ========================================================================== */
-    
-    /* TABLET: 601px a 1024px */
-    @media (min-width: 601px) {
-      body {
-        padding-bottom: 2rem; /* Sin barra inferior fija */
-      }
 
-      /* Navegación superior horizontal en tablet y escritorio */
-      .app-header {
-        display: flex;
-        justify-content: center;
-      }
-
-      .header-inner {
+    /* MÓVIL: hasta 600px */
+    @media (max-width: 600px) {
+      .choice-group {
         width: 100%;
       }
 
-      .main-nav {
-        position: static;
-        height: auto;
-        border-top: none;
-        box-shadow: none;
-        background: transparent;
+      .choice-btn {
+        flex: 1; /* Botones cómodos para el pulgar sin desbordar */
       }
 
-      .nav-list {
+      .btn-primary {
+        width: 100%;
+      }
+    }
+
+    /* TABLET: 601px a 1024px */
+    @media (min-width: 601px) {
+      /* Barra de navegación en una sola línea */
+      .navbar-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1rem;
+        height: 68px;
+      }
+
+      .nav-tabs {
         display: flex;
+        height: 100%;
         gap: 0.5rem;
       }
 
-      .nav-btn {
+      .tab-btn {
+        height: 100%;
+        padding: 0 1.2rem;
+      }
+
+      /* Tarjetas de horarios y tarifas en formato horizontal compacto */
+      .schedule-card,
+      .fare-row {
         flex-direction: row;
-        font-size: 0.95rem;
-        padding: 0.65rem 1rem;
-        border-top: none;
-        border-bottom: 4px solid transparent;
-        border-radius: var(--radius-md) var(--radius-md) 0 0;
+        align-items: center;
+        justify-content: space-between;
       }
 
-      .nav-btn[aria-current="page"] {
-        border-top-color: transparent;
-        border-bottom-color: var(--color-primary);
-      }
-
-      .bins-grid {
-        grid-template-columns: repeat(3, 1fr); /* 3 columnas en tablet */
-      }
-
-      .tips-grid {
+      .summary-stats {
         grid-template-columns: repeat(3, 1fr);
       }
 
-      .filters-bar {
+      /* Tarjetas de "¿Qué hay de nuevo?" en 2 columnas */
+      .alerts-grid {
         grid-template-columns: repeat(2, 1fr);
-      }
-
-      .points-list {
-        grid-template-columns: repeat(2, 1fr); /* 2 columnas debajo del mapa en tablet */
-      }
-
-      .metrics-grid {
-        grid-template-columns: repeat(3, 1fr);
       }
     }
 
     /* ESCRITORIO: más de 1024px */
     @media (min-width: 1025px) {
-      .bins-grid {
-        grid-template-columns: repeat(5, 1fr); /* 5 columnas para los 5 contenedores */
+      .schedule-card,
+      .fare-row {
+        padding: 1.35rem 1.75rem;
       }
 
-      /* Vista 2: Mapa a la izquierda, lista de puntos a la derecha */
-      .points-layout {
-        grid-template-columns: 1.15fr 1fr;
-      }
-
-      .points-list {
-        grid-template-columns: 1fr;
-      }
-
-      .map-column {
-        position: sticky;
-        top: 90px;
-      }
-
-      /* Vista 3: Formulario a la izquierda, métricas e historial a la derecha */
-      .impact-layout {
-        grid-template-columns: 1fr 1.45fr;
-      }
-
-      .impact-form-column {
-        order: 1;
-      }
-
-      .impact-data-column {
-        order: 2;
+      /* Cuadrícula de 3 columnas para alertas en la pestaña Rutas */
+      .alerts-grid {
+        grid-template-columns: repeat(3, 1fr);
       }
     }
   </style>
@@ -731,50 +651,40 @@
 <body>
 
   <!-- ========================================================================
-       ENCABEZADO Y NAVEGACIÓN PRINCIPAL (Superior en >=601px, Inferior en <=600px)
+       NAVEGACIÓN SUPERIOR HORIZONTAL (Igual en las 3 vistas)
        ======================================================================== -->
-  <header class="app-header">
-    <div class="header-inner">
-      <a href="#vista-clasificar" class="brand" data-nav="vista-clasificar" aria-label="EcoRuta Inicio">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/>
-          <path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/>
-          <path d="m14 16-3 3 3 3"/>
-          <path d="M8.293 13.596 7.196 9.5 3.1 10.598"/>
-          <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/>
-          <path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>
-        </svg>
-        <span>EcoRuta</span>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="#vista-horarios" class="brand" data-tab="vista-horarios" aria-label="Ciudad en Alerta Inicio">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 6v6"/>
+            <path d="M15 6v6"/>
+            <path d="M2 12h19.6"/>
+            <path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/>
+            <circle cx="7" cy="18" r="2"/>
+            <path d="M9 18h5"/>
+            <circle cx="16" cy="18" r="2"/>
+          </svg>
+        </span>
+        <span>Ciudad en Alerta</span>
       </a>
 
-      <nav class="main-nav" aria-label="Menú principal">
-        <ul class="nav-list">
-          <li class="nav-item">
-            <button type="button" class="nav-btn" data-nav="vista-clasificar" aria-current="page">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-              </svg>
-              <span>Clasificar</span>
+      <nav aria-label="Navegación principal">
+        <ul class="nav-tabs">
+          <li>
+            <button type="button" class="tab-btn" data-tab="vista-horarios" aria-current="page">
+              Horarios
             </button>
           </li>
-          <li class="nav-item">
-            <button type="button" class="nav-btn" data-nav="vista-puntos">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-              <span>Puntos</span>
+          <li>
+            <button type="button" class="tab-btn" data-tab="vista-tarifas">
+              Tarifas
             </button>
           </li>
-          <li class="nav-item">
-            <button type="button" class="nav-btn" data-nav="vista-impacto">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <line x1="18" y1="20" x2="18" y2="10"></line>
-                <line x1="12" y1="20" x2="12" y2="4"></line>
-                <line x1="6" y1="20" x2="6" y2="14"></line>
-              </svg>
-              <span>Mi Impacto</span>
+          <li>
+            <button type="button" class="tab-btn" data-tab="vista-rutas">
+              Rutas
             </button>
           </li>
         </ul>
@@ -785,405 +695,391 @@
   <main class="main-container">
 
     <!-- ======================================================================
-         VISTA 1: GUÍA DE CLASIFICACIÓN (INICIO)
-         Orden: Saludo + Buscador -> Cuadrícula 5 tachos -> Consejos rápidos
+         VISTA 1: HORARIOS
+         Orden: "BIENVENIDO" -> Buscador -> Tarjetas (Placa, Ruta A/B/C/D, Llega/Sale, ✓/✕) -> Resumen
          ====================================================================== -->
-    <section id="vista-clasificar" class="view-section active" aria-labelledby="h1-clasificar">
-      <div class="view-hero">
-        <h1 id="h1-clasificar">Hola, vecino. ¿Qué vamos a reciclar hoy?</h1>
-        <p>Busca cualquier residuo doméstico o consulta los contenedores estándar para separarlo bien.</p>
+    <section id="vista-horarios" class="view-section active" aria-labelledby="titulo-horarios">
+      <header class="view-header">
+        <span class="welcome-badge">BIENVENIDO</span>
+        <h1 id="titulo-horarios" class="view-title">Horarios de Unidades de Transporte</h1>
+        <p class="view-subtitle">Filtra por placa o ruta y marca con ✓ los horarios que deseas tomar o con ✕ los que descartas.</p>
+      </header>
+
+      <!-- Barra de búsqueda -->
+      <div class="card search-panel">
+        <label for="buscador-unidades" class="form-label">Buscar por placa o ruta (A, B, C o D)</label>
+        <input
+          type="search"
+          id="buscador-unidades"
+          class="form-control"
+          placeholder="Ej. ABC-123, Ruta A, Ruta C..."
+          autocomplete="off"
+        >
       </div>
 
-      <!-- Barra de búsqueda de residuos -->
-      <div class="search-box">
-        <div class="form-group" style="margin-bottom: 0;">
-          <label for="buscador-residuos" class="form-label">Buscar un residuo específico</label>
-          <input
-            type="search"
-            id="buscador-residuos"
-            class="form-control"
-            placeholder="Ej. botella de vidrio, caja de pizza, lata de atún, cáscara..."
-            autocomplete="off"
-          >
-        </div>
-        <div id="resultado-busqueda" class="search-result-banner" role="status" aria-live="polite"></div>
+      <!-- Lista de tarjetas de transporte -->
+      <div class="schedules-list" id="lista-horarios">
+        <!-- Unidad 1 -->
+        <article class="card schedule-card" data-unit="ABC-123 (Ruta A)">
+          <div class="schedule-info">
+            <div class="unit-header">
+              <span class="plate-tag">Placa: ABC-123</span>
+              <span class="route-tag route-a">Ruta A</span>
+            </div>
+            <div class="time-blocks">
+              <div class="time-box">
+                <span class="time-label">Llega</span>
+                <span class="time-value">08:15 AM</span>
+              </div>
+              <div class="time-box">
+                <span class="time-label">Sale</span>
+                <span class="time-value">08:25 AM</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="choice-group" role="group" aria-label="Opciones para placa ABC-123">
+            <button type="button" class="choice-btn choice-check" data-action="accept" aria-pressed="false" aria-label="Aceptar horario placa ABC-123">✓</button>
+            <button type="button" class="choice-btn choice-reject" data-action="reject" aria-pressed="false" aria-label="Rechazar horario placa ABC-123">✕</button>
+          </div>
+        </article>
+
+        <!-- Unidad 2 -->
+        <article class="card schedule-card" data-unit="XYZ-789 (Ruta B)">
+          <div class="schedule-info">
+            <div class="unit-header">
+              <span class="plate-tag">Placa: XYZ-789</span>
+              <span class="route-tag route-b">Ruta B</span>
+            </div>
+            <div class="time-blocks">
+              <div class="time-box">
+                <span class="time-label">Llega</span>
+                <span class="time-value">08:40 AM</span>
+              </div>
+              <div class="time-box">
+                <span class="time-label">Sale</span>
+                <span class="time-value">08:50 AM</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="choice-group" role="group" aria-label="Opciones para placa XYZ-789">
+            <button type="button" class="choice-btn choice-check" data-action="accept" aria-pressed="false" aria-label="Aceptar horario placa XYZ-789">✓</button>
+            <button type="button" class="choice-btn choice-reject" data-action="reject" aria-pressed="false" aria-label="Rechazar horario placa XYZ-789">✕</button>
+          </div>
+        </article>
+
+        <!-- Unidad 3 -->
+        <article class="card schedule-card" data-unit="LMN-456 (Ruta C)">
+          <div class="schedule-info">
+            <div class="unit-header">
+              <span class="plate-tag">Placa: LMN-456</span>
+              <span class="route-tag route-c">Ruta C</span>
+            </div>
+            <div class="time-blocks">
+              <div class="time-box">
+                <span class="time-label">Llega</span>
+                <span class="time-value">09:05 AM</span>
+              </div>
+              <div class="time-box">
+                <span class="time-label">Sale</span>
+                <span class="time-value">09:15 AM</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="choice-group" role="group" aria-label="Opciones para placa LMN-456">
+            <button type="button" class="choice-btn choice-check" data-action="accept" aria-pressed="false" aria-label="Aceptar horario placa LMN-456">✓</button>
+            <button type="button" class="choice-btn choice-reject" data-action="reject" aria-pressed="false" aria-label="Rechazar horario placa LMN-456">✕</button>
+          </div>
+        </article>
+
+        <!-- Unidad 4 -->
+        <article class="card schedule-card" data-unit="QRS-321 (Ruta D)">
+          <div class="schedule-info">
+            <div class="unit-header">
+              <span class="plate-tag">Placa: QRS-321</span>
+              <span class="route-tag route-d">Ruta D</span>
+            </div>
+            <div class="time-blocks">
+              <div class="time-box">
+                <span class="time-label">Llega</span>
+                <span class="time-value">09:30 AM</span>
+              </div>
+              <div class="time-box">
+                <span class="time-label">Sale</span>
+                <span class="time-value">09:42 AM</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="choice-group" role="group" aria-label="Opciones para placa QRS-321">
+            <button type="button" class="choice-btn choice-check" data-action="accept" aria-pressed="false" aria-label="Aceptar horario placa QRS-321">✓</button>
+            <button type="button" class="choice-btn choice-reject" data-action="reject" aria-pressed="false" aria-label="Rechazar horario placa QRS-321">✕</button>
+          </div>
+        </article>
       </div>
 
-      <!-- Cuadrícula de categorías de tachos -->
-      <h2 class="section-title">Contenedores por Código de Color</h2>
-      <div class="bins-grid" id="contenedor-tachos">
-        <!-- 1. Plástico y Metal -->
-        <article class="bin-card bin-plastic" data-category="plastico" data-keywords="botella plastico lata atun aluminio tetrapak bolsa envase">
-          <div>
-            <div class="bin-header">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <path d="M9 3h6v3l2 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9l2-3V3z"/>
-              </svg>
-              <span class="bin-tag">Tacho Amarillo</span>
-            </div>
-            <h3>Plástico y Metal</h3>
+      <!-- Tarjeta destacada con el resumen de la selección -->
+      <aside class="card summary-card" aria-labelledby="titulo-resumen">
+        <h2 id="titulo-resumen" class="summary-title">Resumen de Selección</h2>
+        <p id="resumen-mensaje" role="status" aria-live="polite">
+          Aún no has seleccionado ningún horario. Usa los botones ✓ o ✕ en cada unidad.
+        </p>
+        <div class="summary-stats">
+          <div class="stat-box">
+            <span style="font-size: 0.85rem; color: var(--color-text-muted);">Unidades consultadas</span>
+            <strong style="display: block; font-size: 1.2rem;">4 unidades</strong>
           </div>
-          <p class="bin-examples">Botellas PET, envases de shampoo, latas de conserva y refresco, tapas.</p>
-        </article>
-
-        <!-- 2. Papel y Cartón -->
-        <article class="bin-card bin-paper" data-category="papel" data-keywords="papel carton caja periodico cuaderno revista folleto">
-          <div>
-            <div class="bin-header">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
-              </svg>
-              <span class="bin-tag">Tacho Azul</span>
-            </div>
-            <h3>Papel y Cartón</h3>
+          <div class="stat-box">
+            <span style="font-size: 0.85rem; color: var(--color-text-muted);">Aceptados (✓)</span>
+            <strong id="count-aceptados" style="display: block; font-size: 1.2rem; color: var(--status-ok-text);">0</strong>
           </div>
-          <p class="bin-examples">Cajas de cartón plegadas, periódicos, hojas usadas, cuadernos sin espiral.</p>
-        </article>
-
-        <!-- 3. Vidrio -->
-        <article class="bin-card bin-glass" data-category="vidrio" data-keywords="vidrio botella frasco mermelada tarro perfume">
-          <div>
-            <div class="bin-header">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <path d="M8 2h8M9 2v3l-2 4v11a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9l-2-4V2"/>
-              </svg>
-              <span class="bin-tag">Tacho Verde</span>
-            </div>
-            <h3>Vidrio</h3>
-          </div>
-          <p class="bin-examples">Botellas de bebidas, frascos de mermelada o café, envases de vidrio enteros.</p>
-        </article>
-
-        <!-- 4. Orgánicos -->
-        <article class="bin-card bin-organic" data-category="organico" data-keywords="organico cascara fruta verdura comida cafe huevo">
-          <div>
-            <div class="bin-header">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
-                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
-              </svg>
-              <span class="bin-tag">Tacho Marrón</span>
-            </div>
-            <h3>Orgánicos</h3>
-          </div>
-          <p class="bin-examples">Restos de frutas y verduras, cáscaras de huevo, posos de café, hojas secas.</p>
-        </article>
-
-        <!-- 5. No Aprovechables -->
-        <article class="bin-card bin-general" data-category="no-aprovechable" data-keywords="pizza servilleta pañal papel higienico envoltura tecnopor">
-          <div>
-            <div class="bin-header">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
-              </svg>
-              <span class="bin-tag">Tacho Negro</span>
-            </div>
-            <h3>No Aprovechables</h3>
-          </div>
-          <p class="bin-examples">Cartón con grasa (caja de pizza sucia), servilletas usadas, tecnopor, pañales.</p>
-        </article>
-      </div>
-
-      <!-- Sección inferior: Consejos rápidos antes de reciclar -->
-      <section aria-labelledby="h2-consejos">
-        <h2 id="h2-consejos" class="section-title">Consejos Rápidos Antes de Reciclar</h2>
-        <div class="tips-grid">
-          <div class="tip-card">
-            <div class="tip-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-              </svg>
-            </div>
-            <div>
-              <h3>1. Limpio</h3>
-              <p>Enjuaga ligeramente botellas, latas y frascos para evitar malos olores y contaminación.</p>
-            </div>
-          </div>
-
-          <div class="tip-card">
-            <div class="tip-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <circle cx="12" cy="12" r="5"/>
-                <line x1="12" y1="1" x2="12" y2="3"/>
-                <line x1="12" y1="21" x2="12" y2="23"/>
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-                <line x1="1" y1="12" x2="3" y2="12"/>
-                <line x1="21" y1="12" x2="23" y2="12"/>
-              </svg>
-            </div>
-            <div>
-              <h3>2. Seco</h3>
-              <p>Escurre el agua restante. El papel y el cartón húmedos pierden su valor de reciclaje.</p>
-            </div>
-          </div>
-
-          <div class="tip-card">
-            <div class="tip-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <polyline points="4 14 10 14 10 20"/>
-                <polyline points="20 10 14 10 14 4"/>
-                <line x1="14" y1="10" x2="21" y2="3"/>
-                <line x1="3" y1="21" x2="10" y2="14"/>
-              </svg>
-            </div>
-            <div>
-              <h3>3. Aplastado</h3>
-              <p>Compacta botellas plásticas y pliega cajas de cartón para ahorrar hasta 70% de espacio.</p>
-            </div>
+          <div class="stat-box">
+            <span style="font-size: 0.85rem; color: var(--color-text-muted);">Descartados (✕)</span>
+            <strong id="count-rechazados" style="display: block; font-size: 1.2rem; color: var(--status-sin-text);">0</strong>
           </div>
         </div>
-      </section>
+      </aside>
     </section>
 
     <!-- ======================================================================
-         VISTA 2: PUNTOS DE ACOPIO
-         Orden: Filtros -> Mapa esquemático -> Lista de estaciones cercanas
+         VISTA 2: TARIFAS
+         Orden: Encabezado -> Tramos ("De dónde sale → Hasta" + Precio + ✓/✕) -> Botón "Confirmar"
          ====================================================================== -->
-    <section id="vista-puntos" class="view-section" aria-labelledby="h1-puntos">
-      <div class="view-hero">
-        <h1 id="h1-puntos">Puntos de Acopio Cercanos</h1>
-        <p>Filtra por material o distrito y selecciona una estación para ver horarios y ubicación.</p>
-      </div>
+    <section id="vista-tarifas" class="view-section" aria-labelledby="titulo-tarifas">
+      <header class="view-header">
+        <h1 id="titulo-tarifas" class="view-title">Tarifas de Viaje por Tramo</h1>
+        <p class="view-subtitle">Selecciona las tarifas que deseas utilizar con ✓ o descártalas con ✕ y presiona Confirmar.</p>
+      </header>
 
-      <!-- Filtros superiores -->
-      <div class="filters-bar">
-        <div class="form-group" style="margin-bottom: 0;">
-          <label for="filtro-material" class="form-label">Filtrar por material aceptado</label>
-          <select id="filtro-material" class="form-control">
-            <option value="todos">Todos los materiales</option>
-            <option value="Plástico">Plástico y Metal</option>
-            <option value="Papel">Papel y Cartón</option>
-            <option value="Vidrio">Vidrio</option>
-            <option value="Electrónicos">Residuos Electrónicos (RAEE)</option>
-          </select>
-        </div>
-
-        <div class="form-group" style="margin-bottom: 0;">
-          <label for="filtro-distrito" class="form-label">Filtrar por distrito / zona</label>
-          <select id="filtro-distrito" class="form-control">
-            <option value="todos">Todos los distritos</option>
-            <option value="Miraflores">Miraflores</option>
-            <option value="San Isidro">San Isidro</option>
-            <option value="Surco">Santiago de Surco</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Contenedor responsive (Mapa + Lista) -->
-      <div class="points-layout">
-        <!-- Columna Mapa Esquemático -->
-        <div class="map-column">
-          <div class="schematic-map" role="region" aria-label="Mapa esquemático de estaciones de reciclaje">
-            <div class="map-road-h" aria-hidden="true"></div>
-            <div class="map-road-v" aria-hidden="true"></div>
-            <div class="map-park" aria-hidden="true">Parque Central</div>
-
-            <button type="button" class="map-pin selected" style="top: 32%; left: 28%;" data-point="punto-1" aria-label="Seleccionar Estación Parque Kennedy">
-              📍 P1
-            </button>
-            <button type="button" class="map-pin" style="top: 68%; left: 65%;" data-point="punto-2" aria-label="Seleccionar Punto Verde El Olivar">
-              📍 P2
-            </button>
-            <button type="button" class="map-pin" style="top: 35%; left: 76%;" data-point="punto-3" aria-label="Seleccionar Centro de Acopio Higuereta">
-              📍 P3
-            </button>
+      <div class="fares-list" id="lista-tarifas">
+        <!-- Tramo 1 -->
+        <article class="card fare-row" data-trip="Paradero Norte → Centro" data-price="2.50">
+          <div>
+            <div class="fare-trip">
+              <span>Paradero Norte</span>
+              <span class="fare-arrow" aria-hidden="true">→</span>
+              <span>Centro</span>
+            </div>
+            <p style="font-size: 0.9rem; color: var(--color-text-muted); margin-top: 0.2rem;">Ruta A • Tarifa urbana estándar</p>
           </div>
-          <p id="detalle-ruta" class="map-legend" role="status" aria-live="polite">
-            Estación seleccionada: <strong>Estación Parque Kennedy (P1)</strong> — A 450 m de tu ubicación estimada.
-          </p>
-        </div>
 
-        <!-- Columna Lista de Tarjetas de Puntos -->
-        <div class="points-list" id="lista-puntos">
-          <!-- Punto 1 -->
-          <article class="card point-card selected" id="punto-1" data-district="Miraflores" data-materials="Plástico,Papel,Vidrio">
-            <div class="point-header">
-              <h3>P1. Estación Parque Kennedy</h3>
-              <span class="point-badge">Miraflores • 450 m</span>
+          <div class="fare-right">
+            <span class="fare-price">S/ 2.50</span>
+            <div class="choice-group" role="group" aria-label="Seleccionar tarifa Paradero Norte a Centro">
+              <button type="button" class="choice-btn choice-check" data-action="accept" aria-pressed="false" aria-label="Aceptar tarifa Paradero Norte a Centro">✓</button>
+              <button type="button" class="choice-btn choice-reject" data-action="reject" aria-pressed="false" aria-label="Rechazar tarifa Paradero Norte a Centro">✕</button>
             </div>
-            <p><strong>Dirección:</strong> Av. José Larco 400 (Ingreso lateral)</p>
-            <p><strong>Horario:</strong> Lunes a Domingo, 8:00 a. m. – 8:00 p. m.</p>
-            <div class="materials-tags" aria-label="Materiales recibidos">
-              <span class="mat-tag">Plástico</span>
-              <span class="mat-tag">Papel</span>
-              <span class="mat-tag">Vidrio</span>
-            </div>
-            <button type="button" class="btn btn-primary btn-select-point" data-point="punto-1" data-name="Estación Parque Kennedy (P1)" data-dist="450 m">
-              Ver Ubicación en Mapa
-            </button>
-          </article>
+          </div>
+        </article>
 
-          <!-- Punto 2 -->
-          <article class="card point-card" id="punto-2" data-district="San Isidro" data-materials="Plástico,Papel,Electrónicos">
-            <div class="point-header">
-              <h3>P2. Punto Verde El Olivar</h3>
-              <span class="point-badge">San Isidro • 1.2 km</span>
+        <!-- Tramo 2 -->
+        <article class="card fare-row" data-trip="Estación Central → Parque Industrial" data-price="3.00">
+          <div>
+            <div class="fare-trip">
+              <span>Estación Central</span>
+              <span class="fare-arrow" aria-hidden="true">→</span>
+              <span>Parque Industrial</span>
             </div>
-            <p><strong>Dirección:</strong> Calle La República 210, esquina con Bosque El Olivar</p>
-            <p><strong>Horario:</strong> Martes a Sábado, 9:00 a. m. – 6:00 p. m.</p>
-            <div class="materials-tags" aria-label="Materiales recibidos">
-              <span class="mat-tag">Plástico</span>
-              <span class="mat-tag">Papel</span>
-              <span class="mat-tag">Electrónicos</span>
-            </div>
-            <button type="button" class="btn btn-outline btn-select-point" data-point="punto-2" data-name="Punto Verde El Olivar (P2)" data-dist="1.2 km">
-              Ver Ubicación en Mapa
-            </button>
-          </article>
+            <p style="font-size: 0.9rem; color: var(--color-text-muted); margin-top: 0.2rem;">Ruta B • Servicio expreso</p>
+          </div>
 
-          <!-- Punto 3 -->
-          <article class="card point-card" id="punto-3" data-district="Surco" data-materials="Vidrio,Papel,Plástico,Electrónicos">
-            <div class="point-header">
-              <h3>P3. Centro de Acopio Higuereta</h3>
-              <span class="point-badge">Surco • 2.4 km</span>
+          <div class="fare-right">
+            <span class="fare-price">S/ 3.00</span>
+            <div class="choice-group" role="group" aria-label="Seleccionar tarifa Estación Central a Parque Industrial">
+              <button type="button" class="choice-btn choice-check" data-action="accept" aria-pressed="false" aria-label="Aceptar tarifa Estación Central a Parque Industrial">✓</button>
+              <button type="button" class="choice-btn choice-reject" data-action="reject" aria-pressed="false" aria-label="Rechazar tarifa Estación Central a Parque Industrial">✕</button>
             </div>
-            <p><strong>Dirección:</strong> Av. Aviación 4850, Estación Cabitos</p>
-            <p><strong>Horario:</strong> Lunes a Sábado, 7:30 a. m. – 7:00 p. m.</p>
-            <div class="materials-tags" aria-label="Materiales recibidos">
-              <span class="mat-tag">Plástico</span>
-              <span class="mat-tag">Papel</span>
-              <span class="mat-tag">Vidrio</span>
-              <span class="mat-tag">Electrónicos</span>
+          </div>
+        </article>
+
+        <!-- Tramo 3 -->
+        <article class="card fare-row" data-trip="Av. Universitaria → Plaza Sur" data-price="3.50">
+          <div>
+            <div class="fare-trip">
+              <span>Av. Universitaria</span>
+              <span class="fare-arrow" aria-hidden="true">→</span>
+              <span>Plaza Sur</span>
             </div>
-            <button type="button" class="btn btn-outline btn-select-point" data-point="punto-3" data-name="Centro de Acopio Higuereta (P3)" data-dist="2.4 km">
-              Ver Ubicación en Mapa
-            </button>
-          </article>
-        </div>
+            <p style="font-size: 0.9rem; color: var(--color-text-muted); margin-top: 0.2rem;">Ruta C • Tramo interdistrital</p>
+          </div>
+
+          <div class="fare-right">
+            <span class="fare-price">S/ 3.50</span>
+            <div class="choice-group" role="group" aria-label="Seleccionar tarifa Av. Universitaria a Plaza Sur">
+              <button type="button" class="choice-btn choice-check" data-action="accept" aria-pressed="false" aria-label="Aceptar tarifa Av. Universitaria a Plaza Sur">✓</button>
+              <button type="button" class="choice-btn choice-reject" data-action="reject" aria-pressed="false" aria-label="Rechazar tarifa Av. Universitaria a Plaza Sur">✕</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tramo 4 -->
+        <article class="card fare-row" data-trip="Óvalo Miraflores → Terminal Este" data-price="2.00">
+          <div>
+            <div class="fare-trip">
+              <span>Óvalo Miraflores</span>
+              <span class="fare-arrow" aria-hidden="true">→</span>
+              <span>Terminal Este</span>
+            </div>
+            <p style="font-size: 0.9rem; color: var(--color-text-muted); margin-top: 0.2rem;">Ruta D • Tramo corto</p>
+          </div>
+
+          <div class="fare-right">
+            <span class="fare-price">S/ 2.00</span>
+            <div class="choice-group" role="group" aria-label="Seleccionar tarifa Óvalo Miraflores a Terminal Este">
+              <button type="button" class="choice-btn choice-check" data-action="accept" aria-pressed="false" aria-label="Aceptar tarifa Óvalo Miraflores a Terminal Este">✓</button>
+              <button type="button" class="choice-btn choice-reject" data-action="reject" aria-pressed="false" aria-label="Rechazar tarifa Óvalo Miraflores a Terminal Este">✕</button>
+            </div>
+          </div>
+        </article>
       </div>
+
+      <!-- Botón principal Confirmar en la parte inferior -->
+      <button type="button" id="btn-confirmar" class="btn-primary">
+        Confirmar
+      </button>
+
+      <div id="mensaje-tarifas" class="fare-feedback" role="status" aria-live="polite"></div>
     </section>
 
     <!-- ======================================================================
-         VISTA 3: MI IMPACTO Y REGISTRO
-         Orden: Resumen 3 métricas -> Formulario entrega -> Historial reciente
+         VISTA 3: RUTAS
+         Orden: Encabezado "¿QUÉ HAY DE NUEVO?" -> Tarjetas de alertas viales
          ====================================================================== -->
-    <section id="vista-impacto" class="view-section" aria-labelledby="h1-impacto">
-      <div class="view-hero">
-        <h1 id="h1-impacto">Mi Impacto Ambiental y Registro</h1>
-        <p>Registra cada entrega en un punto de acopio y sigue tu aporte mensual al planeta.</p>
-      </div>
+    <section id="vista-rutas" class="view-section" aria-labelledby="titulo-rutas">
+      <header class="view-header">
+        <h1 id="titulo-rutas" class="view-title">¿QUÉ HAY DE NUEVO?</h1>
+        <p class="view-subtitle">Incidencias reportadas en tiempo real y estado actual de las vías de la ciudad.</p>
+      </header>
 
-      <div class="impact-layout">
-        <!-- Columna Datos: 3 Métricas Clave + Historial -->
-        <div class="impact-data-column">
-          <h2 class="section-title">Resumen de este Mes</h2>
-          <div class="metrics-grid">
-            <div class="metric-card">
-              <div class="metric-value" id="stat-kg">14.5 kg</div>
-              <div class="metric-label">Reciclados en el mes</div>
+      <div class="alerts-grid">
+        <!-- Alerta 1: Sin solucionar -->
+        <article class="card alert-card state-sin">
+          <div>
+            <div class="alert-top">
+              <span class="alert-category">🚧 Vía cerrada</span>
+              <span class="status-pill pill-sin">● Sin solucionar</span>
             </div>
-            <div class="metric-card">
-              <div class="metric-value" id="stat-puntos">290 pts</div>
-              <div class="metric-label">EcoPuntos acumulados</div>
-            </div>
-            <div class="metric-card">
-              <div class="metric-value" id="stat-co2">21.8 kg</div>
-              <div class="metric-label">CO₂ evitado (≈ 2 árboles)</div>
-            </div>
+            <h2 class="alert-title">Cierre total en Av. Principal por obras de saneamiento</h2>
+            <p style="font-size: 0.95rem; color: var(--color-text-muted); margin-top: 0.4rem;">
+              Unidades de la Ruta A y Ruta B toman ruta alterna por Jr. Los Cedros.
+            </p>
           </div>
-
-          <h2 class="section-title">Historial de Entregas Recientes</h2>
-          <div class="table-wrapper">
-            <table class="history-table">
-              <thead>
-                <tr>
-                  <th scope="col">Fecha</th>
-                  <th scope="col">Material</th>
-                  <th scope="col">Punto de Entrega</th>
-                  <th scope="col">Peso</th>
-                </tr>
-              </thead>
-              <tbody id="tabla-historial">
-                <tr>
-                  <td>02/12/2026</td>
-                  <td>Plástico y Metal</td>
-                  <td>Estación Parque Kennedy</td>
-                  <td><strong>4.5 kg</strong></td>
-                </tr>
-                <tr>
-                  <td>24/11/2026</td>
-                  <td>Papel y Cartón</td>
-                  <td>Punto Verde El Olivar</td>
-                  <td><strong>6.0 kg</strong></td>
-                </tr>
-                <tr>
-                  <td>15/11/2026</td>
-                  <td>Vidrio</td>
-                  <td>Estación Parque Kennedy</td>
-                  <td><strong>4.0 kg</strong></td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="alert-datetime">
+            <span>📅 Lun, 07 Dic 2026</span>
+            <span>🕒 11:45 AM</span>
           </div>
-        </div>
+        </article>
 
-        <!-- Columna Formulario de Registro -->
-        <div class="impact-form-column">
-          <form id="form-entrega" class="card">
-            <h2 class="section-title">Registrar Nueva Entrega</h2>
-
-            <div class="form-group">
-              <label for="reg-material" class="form-label">Tipo de material entregado</label>
-              <select id="reg-material" class="form-control" required>
-                <option value="Plástico y Metal">Plástico y Metal (Tacho Amarillo)</option>
-                <option value="Papel y Cartón">Papel y Cartón (Tacho Azul)</option>
-                <option value="Vidrio">Vidrio (Tacho Verde)</option>
-                <option value="Residuos Electrónicos">Residuos Electrónicos (RAEE)</option>
-              </select>
+        <!-- Alerta 2: En proceso -->
+        <article class="card alert-card state-proc">
+          <div>
+            <div class="alert-top">
+              <span class="alert-category">💥 Accidente</span>
+              <span class="status-pill pill-proc">◐ En proceso</span>
             </div>
+            <h2 class="alert-title">Colisión vehicular en el cruce de Óvalo Central</h2>
+            <p style="font-size: 0.95rem; color: var(--color-text-muted); margin-top: 0.4rem;">
+              Personal de tránsito y grúa en el punto. Demora estimada de 10 minutos en Ruta C.
+            </p>
+          </div>
+          <div class="alert-datetime">
+            <span>📅 Lun, 07 Dic 2026</span>
+            <span>🕒 11:10 AM</span>
+          </div>
+        </article>
 
-            <div class="form-group">
-              <label for="reg-peso" class="form-label">Peso aproximado (en kilogramos)</label>
-              <input
-                type="number"
-                id="reg-peso"
-                class="form-control"
-                min="0.5"
-                max="100"
-                step="0.5"
-                value="2.5"
-                required
-              >
+        <!-- Alerta 3: Solucionado -->
+        <article class="card alert-card state-ok">
+          <div>
+            <div class="alert-top">
+              <span class="alert-category">↪️ Desvío</span>
+              <span class="status-pill pill-ok">✓ Solucionado</span>
             </div>
+            <h2 class="alert-title">Restablecido el tránsito habitual en Av. La Marina</h2>
+            <p style="font-size: 0.95rem; color: var(--color-text-muted); margin-top: 0.4rem;">
+              Finalizó el evento deportivo. Todas las paradas de la Ruta D operan con normalidad.
+            </p>
+          </div>
+          <div class="alert-datetime">
+            <span>📅 Lun, 07 Dic 2026</span>
+            <span>🕒 09:30 AM</span>
+          </div>
+        </article>
 
-            <div class="form-group">
-              <label for="reg-punto" class="form-label">Punto de acopio donde entregaste</label>
-              <select id="reg-punto" class="form-control" required>
-                <option value="Estación Parque Kennedy">Estación Parque Kennedy (Miraflores)</option>
-                <option value="Punto Verde El Olivar">Punto Verde El Olivar (San Isidro)</option>
-                <option value="Centro de Acopio Higuereta">Centro de Acopio Higuereta (Surco)</option>
-              </select>
+        <!-- Alerta 4: En proceso -->
+        <article class="card alert-card state-proc">
+          <div>
+            <div class="alert-top">
+              <span class="alert-category">🚦 Congestión</span>
+              <span class="status-pill pill-proc">◐ En proceso</span>
             </div>
+            <h2 class="alert-title">Tráfico intenso en Puente Norte por mantenimiento</h2>
+            <p style="font-size: 0.95rem; color: var(--color-text-muted); margin-top: 0.4rem;">
+              Un carril restringido en sentido norte a sur. Se sugiere prever tiempo adicional.
+            </p>
+          </div>
+          <div class="alert-datetime">
+            <span>📅 Lun, 07 Dic 2026</span>
+            <span>🕒 10:20 AM</span>
+          </div>
+        </article>
 
-            <button type="submit" class="btn btn-primary" style="width: 100%;">
-              Guardar Entrega y Sumar Puntos
-            </button>
+        <!-- Alerta 5: Sin solucionar -->
+        <article class="card alert-card state-sin">
+          <div>
+            <div class="alert-top">
+              <span class="alert-category">⚠️ Desvío</span>
+              <span class="status-pill pill-sin">● Sin solucionar</span>
+            </div>
+            <h2 class="alert-title">Paso restringido en Paso a Desnivel Este por anegamiento</h2>
+            <p style="font-size: 0.95rem; color: var(--color-text-muted); margin-top: 0.4rem;">
+              Las unidades circulan por la vía auxiliar superior hasta nuevo aviso.
+            </p>
+          </div>
+          <div class="alert-datetime">
+            <span>📅 Lun, 07 Dic 2026</span>
+            <span>🕒 12:15 PM</span>
+          </div>
+        </article>
 
-            <div id="confirmacion-entrega" class="live-alert" role="status" aria-live="polite"></div>
-          </form>
-        </div>
+        <!-- Alerta 6: Solucionado -->
+        <article class="card alert-card state-ok">
+          <div>
+            <div class="alert-top">
+              <span class="alert-category">🚦 Congestión</span>
+              <span class="status-pill pill-ok">✓ Solucionado</span>
+            </div>
+            <h2 class="alert-title">Semáforos sincronizados nuevamente en Parque Sur</h2>
+            <p style="font-size: 0.95rem; color: var(--color-text-muted); margin-top: 0.4rem;">
+              Fluidez vehicular recuperada en ambos sentidos de la vía.
+            </p>
+          </div>
+          <div class="alert-datetime">
+            <span>📅 Dom, 06 Dic 2026</span>
+            <span>🕒 05:40 PM</span>
+          </div>
+        </article>
       </div>
     </section>
 
   </main>
 
   <!-- ========================================================================
-       JAVASCRIPT MÍNIMO: Navegación, filtros y registro simulado
+       JAVASCRIPT MÍNIMO: Pestañas, búsqueda, botones ✓/✕, resumen y confirmación
        ======================================================================== -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      /* 1. Alternar entre las 3 vistas y actualizar aria-current="page" */
-      const navTriggers = document.querySelectorAll('[data-nav]');
-      const navButtons = document.querySelectorAll('.nav-btn');
+      /* 1. Cambio entre las 3 pestañas y actualización de aria-current="page" */
+      const tabTriggers = document.querySelectorAll('[data-tab]');
+      const tabButtons = document.querySelectorAll('.tab-btn');
       const sections = document.querySelectorAll('.view-section');
 
-      function cambiarVista(targetId) {
+      function cambiarPestana(targetId) {
         sections.forEach(sec => sec.classList.toggle('active', sec.id === targetId));
-        navButtons.forEach(btn => {
-          if (btn.dataset.nav === targetId) {
+        tabButtons.forEach(btn => {
+          if (btn.dataset.tab === targetId) {
             btn.setAttribute('aria-current', 'page');
           } else {
             btn.removeAttribute('aria-current');
@@ -1192,130 +1088,110 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      navTriggers.forEach(el => {
-        el.addEventListener('click', (e) => {
+      tabTriggers.forEach(trigger => {
+        trigger.addEventListener('click', (e) => {
           e.preventDefault();
-          cambiarVista(el.dataset.nav);
+          cambiarPestana(trigger.dataset.tab);
         });
       });
 
-      /* 2. Buscador inteligente en Vista 1 (Guía de Clasificación) */
-      const buscador = document.getElementById('buscador-residuos');
-      const bannerBusqueda = document.getElementById('resultado-busqueda');
-      const tarjetasTachos = document.querySelectorAll('.bin-card');
+      /* 2. Filtro de búsqueda en Vista 1 (Horarios) */
+      const inputBuscar = document.getElementById('buscador-unidades');
+      const tarjetasHorarios = document.querySelectorAll('.schedule-card');
 
-      const diccionarioResiduos = [
-        { palabras: ['botella', 'plastico', 'pet', 'lata', 'atun', 'aluminio', 'tapa', 'envase'], tacho: 'Tacho Amarillo (Plástico y Metal)', consejo: 'Enjuágalo, escúrrelo y aplástalo antes de depositarlo.' },
-        { palabras: ['papel', 'carton', 'caja', 'periodico', 'cuaderno', 'revista'], tacho: 'Tacho Azul (Papel y Cartón)', consejo: 'Asegúrate de que esté limpio, seco y pliega las cajas.' },
-        { palabras: ['vidrio', 'frasco', 'mermelada', 'tarro'], tacho: 'Tacho Verde (Vidrio)', consejo: 'Retira la tapa metálica o plástica y deposítalo entero.' },
-        { palabras: ['cascara', 'fruta', 'verdura', 'comida', 'cafe', 'huevo', 'organico'], tacho: 'Tacho Marrón (Orgánicos)', consejo: 'Ideal para compostaje doméstico o municipal.' },
-        { palabras: ['pizza', 'servilleta', 'pañal', 'tecnopor', 'higienico', 'sucio'], tacho: 'Tacho Negro (No Aprovechables)', consejo: 'El cartón manchado con grasa o comida no se puede reciclar.' }
-      ];
+      inputBuscar.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        tarjetasHorarios.forEach(card => {
+          const textoUnidad = card.dataset.unit.toLowerCase();
+          card.style.display = textoUnidad.includes(query) ? 'flex' : 'none';
+        });
+      });
 
-      buscador.addEventListener('input', (e) => {
-        const query = e.target.value.trim().toLowerCase();
-        tarjetasTachos.forEach(card => card.classList.remove('highlight'));
+      /* 3. Gestión visual de botones check (✓) y X (✕) + actualización de resumen */
+      function actualizarResumenHorarios() {
+        const aceptadas = document.querySelectorAll('#lista-horarios .schedule-card.is-accepted');
+        const rechazadas = document.querySelectorAll('#lista-horarios .schedule-card.is-rejected');
 
-        if (!query) {
-          bannerBusqueda.classList.remove('visible');
+        document.getElementById('count-aceptados').textContent = aceptadas.length;
+        document.getElementById('count-rechazados').textContent = rechazadas.length;
+
+        const resumenMensaje = document.getElementById('resumen-mensaje');
+        if (aceptadas.length === 0) {
+          resumenMensaje.textContent = 'Aún no has seleccionado ningún horario. Usa los botones ✓ o ✕ en cada unidad.';
+        } else {
+          const nombres = Array.from(aceptadas).map(c => c.dataset.unit).join(', ');
+          resumenMensaje.innerHTML = `Horarios seleccionados (${aceptadas.length}): <strong>${nombres}</strong>.`;
+        }
+      }
+
+      document.querySelectorAll('#lista-horarios .choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.schedule-card');
+          const btnCheck = card.querySelector('.choice-check');
+          const btnReject = card.querySelector('.choice-reject');
+          const isAccept = btn.dataset.action === 'accept';
+
+          if (isAccept) {
+            const nextState = btnCheck.getAttribute('aria-pressed') !== 'true';
+            btnCheck.setAttribute('aria-pressed', String(nextState));
+            btnReject.setAttribute('aria-pressed', 'false');
+            card.classList.toggle('is-accepted', nextState);
+            card.classList.remove('is-rejected');
+          } else {
+            const nextState = btnReject.getAttribute('aria-pressed') !== 'true';
+            btnReject.setAttribute('aria-pressed', String(nextState));
+            btnCheck.setAttribute('aria-pressed', 'false');
+            card.classList.toggle('is-rejected', nextState);
+            card.classList.remove('is-accepted');
+          }
+
+          actualizarResumenHorarios();
+        });
+      });
+
+      /* 4. Selección de tarifas (✓ / ✕) y mensaje al presionar "Confirmar" */
+      document.querySelectorAll('#lista-tarifas .choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const row = btn.closest('.fare-row');
+          const btnCheck = row.querySelector('.choice-check');
+          const btnReject = row.querySelector('.choice-reject');
+          const isAccept = btn.dataset.action === 'accept';
+
+          if (isAccept) {
+            const nextState = btnCheck.getAttribute('aria-pressed') !== 'true';
+            btnCheck.setAttribute('aria-pressed', String(nextState));
+            btnReject.setAttribute('aria-pressed', 'false');
+            row.classList.toggle('is-accepted', nextState);
+            row.classList.remove('is-rejected');
+          } else {
+            const nextState = btnReject.getAttribute('aria-pressed') !== 'true';
+            btnReject.setAttribute('aria-pressed', String(nextState));
+            btnCheck.setAttribute('aria-pressed', 'false');
+            row.classList.toggle('is-rejected', nextState);
+            row.classList.remove('is-accepted');
+          }
+        });
+      });
+
+      const btnConfirmar = document.getElementById('btn-confirmar');
+      const mensajeTarifas = document.getElementById('mensaje-tarifas');
+
+      btnConfirmar.addEventListener('click', () => {
+        const seleccionadas = document.querySelectorAll('#lista-tarifas .fare-row.is-accepted');
+        if (seleccionadas.length === 0) {
+          mensajeTarifas.textContent = 'Selecciona al menos un tramo con el botón ✓ antes de confirmar.';
+          mensajeTarifas.classList.add('visible');
           return;
         }
 
-        const coincidencia = diccionarioResiduos.find(item =>
-          item.palabras.some(p => query.includes(p) || p.includes(query))
-        );
-
-        if (coincidencia) {
-          bannerBusqueda.innerHTML = `Deposítalo en: <strong>${coincidencia.tacho}</strong>. ${coincidencia.consejo}`;
-          bannerBusqueda.classList.add('visible');
-
-          tarjetasTachos.forEach(card => {
-            if (coincidencia.tacho.toLowerCase().includes(card.querySelector('h3').textContent.toLowerCase())) {
-              card.classList.add('highlight');
-            }
-          });
-        } else {
-          bannerBusqueda.textContent = `No encontramos "${e.target.value}". Si está limpio y seco, revisa el material principal o consulta los contenedores abajo.`;
-          bannerBusqueda.classList.add('visible');
-        }
-      });
-
-      /* 3. Filtros y selección de estaciones en Vista 2 (Puntos de Acopio) */
-      const filtroMat = document.getElementById('filtro-material');
-      const filtroDist = document.getElementById('filtro-distrito');
-      const tarjetasPuntos = document.querySelectorAll('.point-card');
-      const pinesMapa = document.querySelectorAll('.map-pin');
-      const textoRuta = document.getElementById('detalle-ruta');
-
-      function filtrarPuntos() {
-        const mat = filtroMat.value;
-        const dist = filtroDist.value;
-
-        tarjetasPuntos.forEach(card => {
-          const coincideDist = (dist === 'todos' || card.dataset.district === dist);
-          const coincideMat = (mat === 'todos' || card.dataset.materials.includes(mat));
-          card.style.display = (coincideDist && coincideMat) ? 'block' : 'none';
+        let suma = 0;
+        const detalle = Array.from(seleccionadas).map(row => {
+          suma += parseFloat(row.dataset.price);
+          return `${row.dataset.trip} (S/ ${row.dataset.price})`;
         });
-      }
 
-      filtroMat.addEventListener('change', filtrarPuntos);
-      filtroDist.addEventListener('change', filtrarPuntos);
-
-      function seleccionarPunto(pointId) {
-        tarjetasPuntos.forEach(c => c.classList.toggle('selected', c.id === pointId));
-        pinesMapa.forEach(p => p.classList.toggle('selected', p.dataset.point === pointId));
-
-        const cardActiva = document.getElementById(pointId);
-        if (cardActiva) {
-          const nombre = cardActiva.querySelector('h3').textContent;
-          const badge = cardActiva.querySelector('.point-badge').textContent;
-          textoRuta.innerHTML = `Estación seleccionada: <strong>${nombre}</strong> (${badge}).`;
-        }
-      }
-
-      document.querySelectorAll('.btn-select-point, .map-pin').forEach(btn => {
-        btn.addEventListener('click', () => seleccionarPunto(btn.dataset.point));
-      });
-
-      /* 4. Registro simulado de entrega y actualización de métricas en Vista 3 */
-      let totalKg = 14.5;
-      let totalPuntos = 290;
-
-      const formEntrega = document.getElementById('form-entrega');
-      const tablaHistorial = document.getElementById('tabla-historial');
-      const alertaEntrega = document.getElementById('confirmacion-entrega');
-
-      formEntrega.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const material = document.getElementById('reg-material').value;
-        const peso = parseFloat(document.getElementById('reg-peso').value) || 1;
-        const punto = document.getElementById('reg-punto').value;
-
-        // Actualizar estadísticas
-        totalKg += peso;
-        const puntosGanados = Math.round(peso * 20);
-        totalPuntos += puntosGanados;
-        const co2Ahorrado = (totalKg * 1.5).toFixed(1);
-        const arboles = Math.max(1, Math.round(totalKg / 7));
-
-        document.getElementById('stat-kg').textContent = `${totalKg.toFixed(1)} kg`;
-        document.getElementById('stat-puntos').textContent = `${totalPuntos} pts`;
-        document.getElementById('stat-co2').textContent = `${co2Ahorrado} kg`;
-        document.querySelector('#stat-co2 + .metric-label').textContent = `CO₂ evitado (≈ ${arboles} árboles)`;
-
-        // Insertar fila nueva al inicio de la tabla
-        const fila = document.createElement('tr');
-        fila.innerHTML = `
-          <td>06/12/2026</td>
-          <td>${material}</td>
-          <td>${punto}</td>
-          <td><strong>${peso.toFixed(1)} kg</strong></td>
-        `;
-        tablaHistorial.prepend(fila);
-
-        // Anunciar confirmación accesible
-        alertaEntrega.textContent = `✓ ¡Entrega registrada! Sumaste ${peso.toFixed(1)} kg de ${material} (+${puntosGanados} EcoPuntos).`;
-        alertaEntrega.classList.add('visible');
+        mensajeTarifas.innerHTML = `✓ Selección confirmada: <strong>${detalle.join(' • ')}</strong> — Total: <strong>S/ ${suma.toFixed(2)}</strong>.`;
+        mensajeTarifas.classList.add('visible');
       });
     });
   </script>
